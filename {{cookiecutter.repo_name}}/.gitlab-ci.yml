@@ -1,0 +1,72 @@
+stages:
+  - quality
+  - test
+  - train
+  - report
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PYTHONPATH: "$CI_PROJECT_DIR/src"
+  MLFLOW_EXPERIMENT_NAME: "{{ cookiecutter.mlflow_experiment_name }}"
+
+cache:
+  paths:
+    - .cache/pip
+    - .venv/
+
+.default_python:
+  image: python:{{ cookiecutter.python_version }}-slim
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -e ".[dev]"
+
+lint:
+  extends: .default_python
+  stage: quality
+  script:
+    - ruff check .
+    - ruff format --check .
+
+unit_tests:
+  extends: .default_python
+  stage: test
+  script:
+    - pytest --cov=src --cov-report=term-missing
+
+train_model:
+  image: iterativeai/cml:0-dvc2-base1
+  stage: train
+  before_script:
+    - pip install -e ".[dev]"
+  script:
+    - dvc pull || echo "DVC pull não executado. Verifique credenciais ou primeiro push dos dados."
+    - dvc repro
+    - dvc metrics show --md > report.md || echo "Nenhuma métrica DVC encontrada." > report.md
+    - echo "" >> report.md
+    - echo "## MLflow" >> report.md
+    - echo "Experimento: ${MLFLOW_EXPERIMENT_NAME}" >> report.md
+  artifacts:
+    when: always
+    paths:
+      - report.md
+      - reports/
+      - models/
+      - dvc.lock
+    expire_in: 7 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# --- CML JOB ---
+cml_report:
+  image: iterativeai/cml:0-dvc2-base1
+  stage: report
+  needs:
+    - job: train_model
+      artifacts: true
+  script:
+    - echo "## Relatório do modelo" > cml_report.md
+    - cat report.md >> cml_report.md
+    - cml comment update --watermark-title="model-report" cml_report.md
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

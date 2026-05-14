@@ -1,0 +1,26 @@
+{
+  "project_name": "Modelo de Churn",
+  "repo_name": "{{ cookiecutter.project_name.lower().replace(' ', '-').replace('_', '-') }}",
+  "package_name": "{{ cookiecutter.repo_name.replace('-', '_') }}",
+  "author_name": "Time de Data Science Safra",
+  "description": "Projeto padronizado de Data Science e Machine Learning",
+  "python_version": "3.11",
+  "use_dvc": [
+    "yes",
+    "no"
+  ],
+  "use_mlflow": [
+    "yes",
+    "no"
+  ],
+  "use_cml": [
+    "yes",
+    "no"
+  ],
+  "azure_storage_account": "stmlopsdev",
+  "dvc_azure_container": "dvc",
+  "mlflow_tracking_uri": "https://mlflow.safra.local",
+  "mlflow_experiment_name": "{{ cookiecutter.repo_name }}",
+  "gitlab_group": "datascience",
+  "license": "Proprietary"
+}

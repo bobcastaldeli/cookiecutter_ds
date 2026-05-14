@@ -1,0 +1,21 @@
+project:
+  name: "{{ cookiecutter.repo_name }}"
+  experiment_name: "{{ cookiecutter.mlflow_experiment_name }}"
+
+data:
+  raw_path: "data/raw/dataset.parquet"
+  processed_path: "data/processed/dataset_processed.parquet"
+  features_path: "data/features/features.parquet"
+
+model:
+  target_column: "target"
+  test_size: 0.2
+  random_state: 42
+  model_path: "models/model.pkl"
+
+training:
+  n_estimators: 200
+  max_depth: 6
+
+reports:
+  metrics_path: "reports/metrics/metrics.json"

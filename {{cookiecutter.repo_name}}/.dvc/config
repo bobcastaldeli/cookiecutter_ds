@@ -1,0 +1,6 @@
+[core]
+    remote = azure
+
+['remote "azure"']
+    url = azure://{{ cookiecutter.dvc_azure_container }}/{{ cookiecutter.repo_name }}
+    account_name = {{ cookiecutter.azure_storage_account }}

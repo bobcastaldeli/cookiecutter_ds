@@ -1,0 +1,32 @@
+stages:
+  make_dataset:
+    cmd: python -m {{ cookiecutter.package_name }}.data.make_dataset
+    deps:
+      - src/{{ cookiecutter.package_name }}/data/make_dataset.py
+      - src/{{ cookiecutter.package_name }}/config.py
+      - params.yaml
+    outs:
+      - data/processed/dataset_processed.parquet
+
+  build_features:
+    cmd: python -m {{ cookiecutter.package_name }}.features.build_features
+    deps:
+      - src/{{ cookiecutter.package_name }}/features/build_features.py
+      - src/{{ cookiecutter.package_name }}/config.py
+      - data/processed/dataset_processed.parquet
+      - params.yaml
+    outs:
+      - data/features/features.parquet
+
+  train:
+    cmd: python -m {{ cookiecutter.package_name }}.models.train
+    deps:
+      - src/{{ cookiecutter.package_name }}/models/train.py
+      - src/{{ cookiecutter.package_name }}/config.py
+      - data/features/features.parquet
+      - params.yaml
+    outs:
+      - models/model.pkl
+    metrics:
+      - reports/metrics/metrics.json:
+          cache: false
